@@ -27,7 +27,7 @@ This path is specific to the audit workstation. The APK itself is intentionally 
 3. Il2CppDumper successfully recognized metadata/runtime version 24.1 and generated a structural dump.
 4. An app-defined `LanguageSystem` class exists with `get_langCode`, `Init`, `Refresh`, `SetLanguage`, `SetLang`, and `MatchLangCode` methods.
 5. `LanguageSystem.SetLanguage` reads Unity's `Application.systemLanguage`. Its native switch table has 43 entries (0-42). Unity `SystemLanguage.English` (11) has a dedicated branch at RVA `0x772C5C`, which passes a statically held string to `SetLang(string)`. The actual string and downstream resource mapping remain unresolved.
-6. `ChannalSystem` has enum values `CN = 1` and `OTHER = 2`.
+6. `ChannalSystem` has enum values `CN = 1` and `OTHER = 2`. Its static constructor at RVA `0x7F2658` initializes the channel field to `CN` (1); later overrides remain to be traced.
 7. Locale strings such as `en-US`, `fa-IR`, `ja-JP`, and `zh-TW` occur in the binary. These may include runtime culture data; their presence alone is not proof of a complete translated UI or voice pack.
 8. There are 54 APK entries under `assets/pro/character/`, all for character ID `20001`. The main `assets/pro/pro.manifest` references additional character bundles that are not embedded in the APK.
 9. The app contains a `ResourceManager` with data URL/path fields, version-list loading, manifest loading, and asset-bundle download/cache methods.
@@ -77,7 +77,7 @@ The `sounds-tw` folder name is a clue, not proof of a particular spoken language
 
 1. Resolve the exact language-code string and `MatchLangCode` behavior.
 2. Inspect resource updater/version-list logic and identify language-specific bundle routing.
-3. Determine whether channel/account/region state overrides the system language.
+3. Trace writes to `ChannalSystem.Channal` to determine whether channel/account/region state overrides the default CN channel and system language.
 4. Decode additional text/config assets and catalogue user-facing strings.
 5. Verify the language of the two sound groups and map clips to action IDs.
 6. Keep any eventual patch separate from the original installation and signing identity.
