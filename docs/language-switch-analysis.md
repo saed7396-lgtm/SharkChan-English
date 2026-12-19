@@ -31,7 +31,7 @@ This is a concrete default-channel initialization. It may help explain why the a
 
 The Xiaomi 13T Pro was connected through ADB. The installed package was `com.blackshark.sharkman`, version `5.0.388.20250331`, version code `2050000388`.
 
-Android runtime logs reported `en-US` for the app's resource locale, while the visible app state still contained Chinese UI text. The package is not debuggable, so ordinary `run-as` access to private app data is denied. The accessible external app directory did not contain downloaded character bundles at the time of inspection.
+Android runtime logs reported `en-US` for the app's resource locale, while the visible app state still contained Chinese UI text. The package is not debuggable, so ordinary `run-as` access to private app data is denied. The accessible external app directory did not contain downloaded character bundles at the time of inspection. The app's Settings screen was inspected at its top and bottom: it contains no visible language-selection control.
 
 The device observation is consistent with a channel/resource-selection issue, but does not identify the exact cause. No language setting was changed and no APK was modified.
 
