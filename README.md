@@ -19,7 +19,7 @@ Determine whether the app already contains an English language option or English
 - The APK contains an app-defined `LanguageSystem` with `Init`, `Refresh`, `SetLanguage`, `SetLang`, and `MatchLangCode` methods.
 - The language-selection path reads Unity's `Application.systemLanguage`; the English enum case is confirmed in native code, but its exact resource string remains unresolved.
 - `ChannalSystem` initializes its channel to `CN` (1); whether later code switches it to `OTHER` (2) is still under investigation.
-- A live ADB check reports Android locale `en-US` while the observed app interface remains Chinese.
+- A live ADB check reports Android locale `en-US` while the observed app interface remains Chinese; both the top and bottom of the app's Settings screen show no language picker.
 - Locale strings including `en-US`, `fa-IR`, `ja-JP`, and `zh-TW` occur in the binary. Their presence alone does not prove complete translated UI or voice support.
 - Character 20001 contains a 28-record animation/action map, Chinese action/dialogue text, and 24 decoded WAV clips across two separate sound groups.
 - The second sound group is named `sounds-tw`, but its spoken language has not yet been verified.
