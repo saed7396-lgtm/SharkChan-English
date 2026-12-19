@@ -29,11 +29,28 @@ The IL2CPP dump contains an app-defined static class named `LanguageSystem` with
 
 The app also contains `ChannalSystem` (spelling preserved from the binary) with channel enum values `CN = 1` and `OTHER = 2`.
 
-The language-selection method reads Unity's `Application.systemLanguage` and contains a switch covering the Unity SystemLanguage enum range. This is direct evidence that the app has an explicit system-language selection path, not merely generic .NET culture strings.
+The native implementation of `LanguageSystem.SetLanguage()` was disassembled at RVA `0x77299C`. It reads Unity's `Application.systemLanguage`, bounds-checks the value against `0x2A` (42), then dispatches through a 43-entry switch table. The Unity `SystemLanguage.English` enum value (11) has its own branch at RVA `0x772C5C`, which passes a statically held string value into `LanguageSystem.SetLang(string)` at RVA `0x77361C`.
 
-The metadata includes locale strings such as `fa-IR`, `ja-JP`, `zh-TW`, and `en-US`. These strings alone do not prove that every locale has a complete translated UI or voice pack. The exact mapping from each switch case to the app's selected resource language still needs to be resolved.
+This proves that English has a dedicated branch in the language-selection code. The exact string value supplied by that branch, and the downstream resource-language mapping, are not yet resolved. Do not equate the branch's existence with a complete English translation.
+
+The metadata includes locale strings such as `fa-IR`, `ja-JP`, `zh-TW`, and `en-US`. These strings alone do not prove that every locale has a complete translated UI or voice pack.
 
 The native code also exposes an Android bridge method/log path named `refreshLanguage`, which passes a language value into the Unity layer.
+
+## Live device observations
+
+A live ADB session was established with the Xiaomi 13T Pro during this audit.
+
+- Installed package: `com.blackshark.sharkman`.
+- Installed version observed on the phone: `5.0.388.20250331` (version code `2050000388`), matching the audited APK metadata.
+- Android's runtime log reports the app's resource locale as `en-US`.
+- The app was launched and remained running during inspection.
+- The visible app state still contained Chinese UI text while Android reported `en-US`. This shows that the Android locale alone does not currently produce a fully English interface in the observed app state.
+- The app's accessible external files directory contained Unity IL2CPP metadata/runtime support files and an empty `files/ssj/` directory. `UnityCache/Shared` contained only its small `__info` marker. No downloaded character asset bundles were visible in the inspected shared-storage app directory at that time.
+- The package is not marked debuggable: `adb shell run-as com.blackshark.sharkman` is rejected. Therefore, ordinary ADB shell access cannot inspect `/data/user/0/com.blackshark.sharkman` or prove that no private downloads exist.
+- The device had a validated cellular network during the inspection. The app's visible external files still did not show downloaded character bundles.
+
+These are observations of accessible storage only. They do not establish that the app has no private cache or that its resource updater did not make requests.
 
 ## Character 20001 assets
 
@@ -61,16 +78,19 @@ Do not assume that editing the base APK alone will translate all content. The do
 ## Current conclusions
 
 1. An app-level language-selection system exists.
-2. The language-selection path is driven at least partly by Android/Unity system language.
-3. English-related locale data (`en-US`) exists in the binary, but complete English UI support is not yet confirmed.
-4. Character 20001 has extractable Chinese text and two distinct audio bundle groups.
-5. The second audio group has not yet been language-identified.
-6. Most character resources referenced by the manifest are not packaged in the inspected APK and may be downloaded.
+2. The English `SystemLanguage` case is explicitly present in `SetLanguage()` and calls `SetLang(string)`.
+3. The exact resource-language string used by the English branch is not yet resolved.
+4. A live device reports `en-US`, but the observed app UI remains Chinese. System locale selection is therefore not sufficient evidence of a translated interface.
+5. Character 20001 has extractable Chinese text and two distinct audio bundle groups.
+6. The second audio group has not yet been language-identified.
+7. Most character resources referenced by the manifest are not packaged in the inspected APK and may be downloaded.
+8. The accessible external app directory showed no downloaded character bundles; private app storage remains uninspected because the app is not debuggable.
 
 ## Next technical steps
 
-1. Resolve the exact language-code mapping in `LanguageSystem.SetLanguage` and `MatchLangCode`.
+1. Resolve the exact string passed by the English switch branch and the mapping in `MatchLangCode()`.
 2. Inspect the resource updater/version-list path to identify how language-specific bundles are selected.
-3. Decode the app's text/resource manifests and inspect other embedded JSON/configuration assets.
-4. Listen to/transcribe a small sample from each audio group before labeling the voice language.
-5. Only after confirming resource routing, build a separate patch/test APK. Keep the original installation and signing identity untouched.
+3. Determine whether the Chinese UI is caused by channel selection, account/region state, missing locale resources, or a separate app-level preference.
+4. Decode the app's text/resource manifests and inspect other embedded JSON/configuration assets.
+5. Listen to/transcribe a small sample from each audio group before labeling the voice language.
+6. Only after confirming resource routing, build a separate patch/test APK. Keep the original installation and signing identity untouched.
