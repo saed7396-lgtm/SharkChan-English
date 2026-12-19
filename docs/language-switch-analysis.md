@@ -51,6 +51,24 @@ This is a concrete default-channel initialization. It may help explain why the a
 
 The inspected `ApplicationPlatform` initialization does not by itself establish a language-specific URL or prove that the channel is used to select English resources. The next step is to trace the resource manager's `DataURL`/`DataPath` construction and the writes to `ChannalSystem.Channal`, rather than infer routing from locale strings alone.
 
+
+## ResourceManager inspection
+
+The IL2CPP dump identifies `ResourceManager` (TypeDefIndex 3975) with static string fields `DataPath` and `DataURL`, plus per-instance resource/version/manifest collections. Relevant methods:
+
+- `LoadVersionList()` at RVA `0x779FA4`
+- `MatchAssetBundleName(string)` at RVA `0x7787CC`
+- `ResourceManager` constructor at RVA `0x77A0FC`
+- `ResourceManager` static constructor at RVA `0x77A234`
+- `ResourceManagerInstance.Start()` at RVA `0x77A304`
+- `ResourceManagerInstance.OnManifestLoad()` at RVA `0x77A91C`
+
+The `LoadVersionList()` disassembly performs initialization checks, accesses the version-list-related instance field, and enters request/response handling through shared native helpers. This confirms that version data is loaded through a runtime request path, but the inspected instructions do not expose a clear language suffix or a direct read of `ChannalSystem.Channal`. The constructor and startup path also initialize resource-manager state, but their observed instructions alone do not establish how `DataURL` is composed.
+
+`MatchAssetBundleName()` invokes the language matching path (`LanguageSystem.MatchLangCode()` at RVA `0x772730`) before continuing with asset-bundle name matching. This is a stronger connection between locale normalization and resource lookup than the locale-string inventory alone. It still does not reveal which exact locale key is returned or prove that English bundles are available.
+
+The next step is to resolve the literal strings returned by `MatchLangCode()` and follow the asset-bundle name matching logic into manifest/version lookup. The write-xref scan for the channel field has not yet produced reliable results, so no claim is made about later channel writes.
+
 ## Live-device correlation
 
 The Xiaomi 13T Pro was connected through ADB. The installed package was `com.blackshark.sharkman`, version `5.0.388.20250331`, version code `2050000388`.
