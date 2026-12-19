@@ -1,6 +1,6 @@
 # Unity Asset Map
 
-This document records paths observed during the initial read-only APK inspection. It is an index of clues, not a complete inventory.
+This document records paths observed and decoded during the read-only APK inspection. It is an index of clues, not a complete inventory.
 
 ## General layout
 
@@ -17,22 +17,29 @@ Observed directory:
 `assets/pro/character/20001/`
 
 Notable entries:
-- `sounds/`: audio files with names such as `a-ssj-sound-10` and `a-ssj-sound-11`.
-- `sounds-tw/`: audio files with names such as `v-ssj-10` and `v-ssj-20`.
-- `config/20001_info.manifest`: manifest referencing character information configuration.
-- `heisha.manifest`: Unity asset manifest.
 
-The meaning of the folder suffix `-tw` and the spoken language of either folder remain unverified.
+- `cfg/20001`: Unity TextAsset containing 28 action records, IDs 1001-1028. Each record maps animation IDs/names, audio IDs/names where present, trigger type, touch collider, Chinese action label, and context remark.
+- `config/20001_info`: Unity TextAsset grouping action IDs into categories.
+- `sounds/`: 16 AudioClip bundles with names such as `a-ssj-sound-10`, `a-ssj-sound-11`.
+- `sounds-tw/`: 8 AudioClip bundles with names such as `v-ssj-10`, `v-ssj-20`.
+- `heisha.manifest`: Unity asset manifest referencing the character prefab.
+
+The meaning of the folder suffix `-tw` and the spoken language of either folder remain unverified. The two audio groups have different channel formats (stereo versus mono) and some clips have matching or near-matching durations, but those facts do not identify the spoken language.
 
 ## Heisha-related assets
 
 Observed paths:
+
 - `assets/heisha/heisha.unity.actionsound.json`
 - `assets/heisha/music.mp3`
 - `assets/heisha/voice_alarmclock_sound_1.mp3`
 - `assets/heisha/voice_alarmclock_sound_2.wav`
 
-The action-sound JSON should be decoded with correct Unicode handling and cross-referenced against Unity asset names before drawing conclusions.
+The action-sound JSON contains Chinese action titles and dialogue text for a subset of action IDs. Cross-reference it with `cfg/20001` before changing any text or audio references.
+
+## Other character resources
+
+The APK contains 54 paths under `assets/pro/character/`, all for character ID `20001`. The `assets/pro/pro.manifest` references bundles for additional character IDs, but those bundles are not embedded in the inspected APK. The IL2CPP resource manager includes version-list and asset-bundle download/cache methods, so additional character content is likely loaded through the resource updater.
 
 ## Rules for future asset work
 
