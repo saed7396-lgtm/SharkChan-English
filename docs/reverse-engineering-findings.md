@@ -45,7 +45,7 @@ The following files were extracted locally from the APK and decoded with UnityPy
 - 16 default sound bundles under `sounds/`
 - 8 alternate sound bundles under `sounds-tw/`
 
-UnityPy decoded 24 AudioClip bundles into WAV samples (the earlier file inventory had 23 WAV samples; the decoded report is the authoritative inventory and should be re-counted before any patch work). The default group is stereo and the `sounds-tw` group is mono. Their sample rates are predominantly 48 kHz. Several clips in the two groups have matching or near-matching durations, which suggests related dialogue/action slots but does not identify the spoken language.
+UnityPy decoded 24 AudioClip bundles into WAV samples. The default group is stereo and the `sounds-tw` group is mono. Their sample rates are predominantly 48 kHz. Several clips in the two groups have matching or near-matching durations, which suggests related dialogue/action slots but does not identify the spoken language.
 
 The `sounds-tw` folder name is a useful clue, not proof of the voice language. Audio must be listened to or transcribed before assigning a language label.
 
