@@ -40,6 +40,7 @@ The native code also exposes an Android bridge method/log path named `refreshLan
 The following files were extracted locally from the APK and decoded with UnityPy:
 
 - Character config bundle: `assets/pro/character/20001/config/20001_info`
+- Character action/animation map: `assets/pro/character/20001/cfg/20001`
 - Character prefab manifest: `assets/pro/character/20001/heisha.manifest`
 - Action/dialogue JSON: `assets/heisha/heisha.unity.actionsound.json`
 - 16 default sound bundles under `sounds/`
@@ -49,7 +50,7 @@ UnityPy decoded 24 AudioClip bundles into WAV samples. The default group is ster
 
 The `sounds-tw` folder name is a useful clue, not proof of the voice language. Audio must be listened to or transcribed before assigning a language label.
 
-The embedded action/dialogue JSON includes Chinese action labels and dialogue text associated with action IDs (for example 1001-1015). This is a viable translation target, but the app's other character/resource text may be served remotely.
+The decoded `cfg/20001` TextAsset contains 28 action records (IDs 1001-1028). Each record links an action ID to an animation name/ID, audio name/ID where present, a touch collider, trigger type, Chinese action label, and a short context remark. This is the strongest mapping found so far for preserving behavior during translation. The separate action-sound JSON contains Chinese action titles and dialogue lines for a subset of IDs. A draft English translation preserving IDs is stored in `translations/character-20001-draft.md`. The app's other character/resource text may be served remotely.
 
 ## Remote resource architecture
 
