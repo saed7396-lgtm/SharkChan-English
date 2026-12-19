@@ -17,7 +17,9 @@ Determine whether the app already contains an English language option or English
 ## Current findings
 
 - The APK contains an app-defined `LanguageSystem` with `Init`, `Refresh`, `SetLanguage`, `SetLang`, and `MatchLangCode` methods.
-- The language-selection path reads Unity's `Application.systemLanguage`. The exact language-code-to-resource mapping is still being resolved.
+- The language-selection path reads Unity's `Application.systemLanguage`; the English enum case is confirmed in native code, but its exact resource string remains unresolved.
+- `ChannalSystem` initializes its channel to `CN` (1); whether later code switches it to `OTHER` (2) is still under investigation.
+- A live ADB check reports Android locale `en-US` while the observed app interface remains Chinese.
 - Locale strings including `en-US`, `fa-IR`, `ja-JP`, and `zh-TW` occur in the binary. Their presence alone does not prove complete translated UI or voice support.
 - Character 20001 contains a 28-record animation/action map, Chinese action/dialogue text, and 24 decoded WAV clips across two separate sound groups.
 - The second sound group is named `sounds-tw`, but its spoken language has not yet been verified.
@@ -25,7 +27,7 @@ Determine whether the app already contains an English language option or English
 - A preliminary ID-preserving translation draft is available at [translations/character-20001-draft.md](translations/character-20001-draft.md).
 - No English patch has been produced or tested.
 
-Read [the audit notes](AUDIT.md), [the asset map](docs/asset-map.md), and [the reverse-engineering findings](docs/reverse-engineering-findings.md).
+Read [the audit notes](AUDIT.md), [the asset map](docs/asset-map.md), [the reverse-engineering findings](docs/reverse-engineering-findings.md), and the [language switch/channel analysis](docs/language-switch-analysis.md).
 
 ## Safety and preservation
 
@@ -41,6 +43,7 @@ Read [the audit notes](AUDIT.md), [the asset map](docs/asset-map.md), and [the r
 - `AUDIT.md`: APK metadata, confirmed findings, limitations, and next steps.
 - `docs/asset-map.md`: observed Unity asset paths and unresolved questions.
 - `docs/reverse-engineering-findings.md`: IL2CPP language system, character assets, and remote resource findings.
+- `docs/language-switch-analysis.md`: English switch branch, CN channel default, and live-device correlation.
 - `tools/`: future inspection scripts. Do not commit proprietary extracted assets.
 - `translations/character-20001-draft.md`: preliminary English labels/dialogue mapped to the original action IDs; wording still needs review.
 
