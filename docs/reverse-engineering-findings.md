@@ -37,6 +37,8 @@ The metadata includes locale strings such as `fa-IR`, `ja-JP`, `zh-TW`, and `en-
 
 The native code also exposes an Android bridge method/log path named `refreshLanguage`, which passes a language value into the Unity layer.
 
+The `ChannalSystem` static constructor at RVA `0x7F2658` initializes its `Channal` field to `1` (`CN`). This establishes the default channel at class initialization, but later writes have not yet been traced. It is a plausible lead for the Chinese UI observed while Android reports `en-US`, not a proven complete explanation. See [language switch and channel analysis](language-switch-analysis.md) for the disassembly notes.
+
 ## Live device observations
 
 A live ADB session was established with the Xiaomi 13T Pro during this audit.
