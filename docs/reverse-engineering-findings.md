@@ -48,6 +48,7 @@ A live ADB session was established with the Xiaomi 13T Pro during this audit.
 - Android's runtime log reports the app's resource locale as `en-US`.
 - The app was launched and remained running during inspection.
 - The visible app state still contained Chinese UI text while Android reported `en-US`. This shows that the Android locale alone does not currently produce a fully English interface in the observed app state.
+- The app's Settings screen was inspected at both scroll positions. It exposes feedback, sound, frame-rate, state/touch response, contact, privacy, auto-update, WLAN-download, and version controls, but no visible language selector.
 - The app's accessible external files directory contained Unity IL2CPP metadata/runtime support files and an empty `files/ssj/` directory. `UnityCache/Shared` contained only its small `__info` marker. No downloaded character asset bundles were visible in the inspected shared-storage app directory at that time.
 - The package is not marked debuggable: `adb shell run-as com.blackshark.sharkman` is rejected. Therefore, ordinary ADB shell access cannot inspect `/data/user/0/com.blackshark.sharkman` or prove that no private downloads exist.
 - The device had a validated cellular network during the inspection. The app's visible external files still did not show downloaded character bundles.
