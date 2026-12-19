@@ -12,18 +12,19 @@ Determine whether the app already contains an English language option or English
 - Audited version: `5.0.388.20250331`
 - Version code: `2050000388`
 - Platform: Android
-- App technology: Unity-based (observed from APK asset layout)
+- App technology: Unity IL2CPP
 
 ## Current findings
 
-- No obvious English setting or English language resource pack has been identified in the APK inspection completed so far.
-- No ordinary Android `values-en` resource directory was found.
-- The app contains Unity asset bundles and character-specific audio directories.
-- One inspected character asset directory contains both `sounds/` and `sounds-tw/`. The latter appears to be a regional voice variant, but its exact language/content has not yet been verified by listening or decoding.
-- No English voice pack has been confirmed.
-- The inspection is incomplete. In particular, Unity bundle contents, all audio clips, runtime language selection, and server-side configuration have not been exhaustively analysed.
+- The APK contains an app-defined `LanguageSystem` with `Init`, `Refresh`, `SetLanguage`, `SetLang`, and `MatchLangCode` methods.
+- The language-selection path reads Unity's `Application.systemLanguage`. The exact language-code-to-resource mapping is still being resolved.
+- Locale strings including `en-US`, `fa-IR`, `ja-JP`, and `zh-TW` occur in the binary. Their presence alone does not prove complete translated UI or voice support.
+- Character 20001 contains Chinese action/dialogue text and 24 decoded WAV clips across two separate sound groups.
+- The second sound group is named `sounds-tw`, but its spoken language has not yet been verified.
+- The APK embeds character bundle files only for character ID `20001`; the main resource manifest references many other character bundles. The app has a resource manager with version-list and asset-bundle download logic, so some content is likely delivered remotely.
+- No English patch has been produced or tested.
 
-Read [the audit notes](AUDIT.md) and [the asset map](docs/asset-map.md) for details.
+Read [the audit notes](AUDIT.md), [the asset map](docs/asset-map.md), and [the reverse-engineering findings](docs/reverse-engineering-findings.md).
 
 ## Safety and preservation
 
@@ -36,20 +37,21 @@ Read [the audit notes](AUDIT.md) and [the asset map](docs/asset-map.md) for deta
 
 ## Repository contents
 
-- `AUDIT.md`: known APK metadata, findings, limitations, and next steps.
+- `AUDIT.md`: APK metadata, confirmed findings, limitations, and next steps.
 - `docs/asset-map.md`: observed Unity asset paths and unresolved questions.
+- `docs/reverse-engineering-findings.md`: IL2CPP language system, character assets, and remote resource findings.
 - `tools/`: future inspection scripts. Do not commit proprietary extracted assets.
 - `translations/`: future source-string and English translation files, once strings are extracted and verified.
 
 ## Roadmap
 
-1. Finish a read-only inventory of the APK and Unity bundles.
-2. Identify the app's language-selection mechanism, if one exists.
-3. Extract and catalogue user-facing Chinese strings with their context.
-4. Verify voice asset languages and map clips to in-app events.
-5. Decide whether a translation-only overlay/patch is feasible before considering audio replacement.
+1. Resolve the language-code mapping in the IL2CPP language-selection methods.
+2. Identify how the resource updater selects and downloads language-specific bundles.
+3. Catalogue user-facing strings with their context.
+4. Verify the language of both voice groups and map clips to in-app events.
+5. Decide whether a translation-only patch is feasible before considering voice replacement.
 6. Test any changes separately from the original installation.
 
 ## Status
 
-Investigation in progress. No English patch or English voice pack has been produced or verified yet.
+Reverse-engineering is underway. The language-selection system is confirmed, but English UI/voice completeness and a working patch are not yet verified.
