@@ -30,7 +30,9 @@ These are concrete strings embedded in metadata. Their presence does not prove t
 
 ## MatchLangCode flow
 
-`LanguageSystem.MatchLangCode()` is at RVA `0x77278C`. Static disassembly shows it first invokes the language-system initialization path, then performs a sequence of string equality checks against static string references. Depending on the comparisons, it returns one of several static string references. The literal values behind those references have not yet been resolved, so the method's exact locale normalization/fallback map remains open.
+`LanguageSystem.MatchLangCode()` is listed at RVA `0x77278C`. Static disassembly reportedly shows it first invokes the language-system initialization path, then performs a sequence of string equality checks against static string references. Depending on the comparisons, it returns one of several static string references. The literal values behind those references have not yet been resolved, so the exact locale normalization/fallback map remains open.
+
+**RVA verification required:** the ResourceManager notes separately state that `MatchAssetBundleName()` calls the language-matching path at RVA `0x772730`. This does not match the `0x77278C` address listed above. These addresses may refer to different instruction locations or reflect a transcription error, but the current repository evidence does not settle that. Before relying on either address, compare both against the original `libil2cpp.so`, the generated method-address dump, and the actual call instruction in `MatchAssetBundleName()`. Do not treat the two RVAs as interchangeable until verified.
 
 This matters because the value chosen by `SetLanguage()` is not necessarily the final resource key. The app has a separate matching/normalization stage, and that stage must be understood before selecting or patching resource names.
 
@@ -51,7 +53,6 @@ This is a concrete default-channel initialization. It may help explain why the a
 
 The inspected `ApplicationPlatform` initialization does not by itself establish a language-specific URL or prove that the channel is used to select English resources. The next step is to trace the resource manager's `DataURL`/`DataPath` construction and the writes to `ChannalSystem.Channal`, rather than infer routing from locale strings alone.
 
-
 ## ResourceManager inspection
 
 The IL2CPP dump identifies `ResourceManager` (TypeDefIndex 3975) with static string fields `DataPath` and `DataURL`, plus per-instance resource/version/manifest collections. Relevant methods:
@@ -65,7 +66,7 @@ The IL2CPP dump identifies `ResourceManager` (TypeDefIndex 3975) with static str
 
 The `LoadVersionList()` disassembly performs initialization checks, accesses the version-list-related instance field, and enters request/response handling through shared native helpers. This confirms that version data is loaded through a runtime request path, but the inspected instructions do not expose a clear language suffix or a direct read of `ChannalSystem.Channal`. The constructor and startup path also initialize resource-manager state, but their observed instructions alone do not establish how `DataURL` is composed.
 
-`MatchAssetBundleName()` invokes the language matching path (`LanguageSystem.MatchLangCode()` at RVA `0x772730`) before continuing with asset-bundle name matching. This is a stronger connection between locale normalization and resource lookup than the locale-string inventory alone. It still does not reveal which exact locale key is returned or prove that English bundles are available.
+`MatchAssetBundleName()` invokes the language matching path before continuing with asset-bundle name matching. The call-site RVA is currently recorded as `0x772730`, but see the RVA verification note above. This is a stronger connection between locale normalization and resource lookup than the locale-string inventory alone. It still does not reveal which exact locale key is returned or prove that English bundles are available.
 
 The next step is to resolve the literal strings returned by `MatchLangCode()` and follow the asset-bundle name matching logic into manifest/version lookup. The write-xref scan for the channel field has not yet produced reliable results, so no claim is made about later channel writes.
 
@@ -79,8 +80,9 @@ The device observation is consistent with a channel/resource-selection issue, bu
 
 ## Next proof points
 
-1. Map the static string reference in the English switch branch to its exact literal.
-2. Resolve the string literals used by `MatchLangCode()` and document its fallback mapping.
-3. Find every write to `ChannalSystem.Channal` and determine whether CN is later replaced by OTHER.
-4. Trace `ResourceManager.DataURL`/`DataPath`, version-list, and manifest construction to determine whether language or channel affects remote bundle selection.
-5. Only then decide whether English resources already exist or a translation patch is required.
+1. Reconcile the two recorded `MatchLangCode()` RVAs against the original binary and generated method-address dump.
+2. Map the static string reference in the English switch branch to its exact literal.
+3. Resolve the string literals used by `MatchLangCode()` and document its fallback mapping.
+4. Find every write to `ChannalSystem.Channal` and determine whether CN is later replaced by OTHER.
+5. Trace `ResourceManager.DataURL`/`DataPath`, version-list, and manifest construction to determine whether language or channel affects remote bundle selection.
+6. Only then decide whether English resources already exist or a translation patch is required.
